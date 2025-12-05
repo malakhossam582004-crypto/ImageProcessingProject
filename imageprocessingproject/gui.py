@@ -36,14 +36,28 @@ class ProImageStudio(QtWidgets.QMainWindow):
         """)
 
         # ---------- Image Preview Panels ---------- #
-        preview = QtWidgets.QVBoxLayout()
+        preview = QtWidgets.QHBoxLayout()
+        preview.setSpacing(20)  # Add some space between the squares
+        
         self.original = self.image_view("Original Image")
         self.output = self.image_view("Processed Result")
-        preview.addWidget(self.original)
-        preview.addWidget(self.output)
-
-        layout.addWidget(self.tabs, 35)
-        layout.addLayout(preview, 65)
+        
+        preview.addWidget(self.original, 1)  # Equal stretch
+        preview.addWidget(self.output, 1)    # Equal stretch
+        
+        # Create a container for the preview to control its size
+        preview_container = QtWidgets.QWidget()
+        preview_container.setLayout(preview)
+        preview_container.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        
+        # Main layout with tabs and preview
+        splitter = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
+        splitter.addWidget(self.tabs)
+        splitter.addWidget(preview_container)
+        splitter.setStretchFactor(0, 35)  # Tabs take 35% of width
+        splitter.setSizes([400, 1000])    # Initial sizes for tabs and preview
+        
+        layout.addWidget(splitter)
         self.setCentralWidget(main_widget)
 
         # ========== BUILD ALL PROFESSIONAL TABS ========== #
@@ -106,21 +120,31 @@ class ProImageStudio(QtWidgets.QMainWindow):
 
     # ======== Image Frame ======== #
     def image_view(self, text):
+        container = QtWidgets.QWidget()
+        layout = QtWidgets.QVBoxLayout(container)
+        layout.setContentsMargins(10, 10, 10, 10)
+        
         box = QtWidgets.QLabel(text)
         box.setAlignment(QtCore.Qt.AlignCenter)
+        box.setMinimumSize(300, 300)  # Minimum size to ensure visibility
         box.setStyleSheet("""
             QLabel {
                 background:white;
                 color:#4f7c74;
                 border-radius:10px;
                 border:2px solid #8cc5ba;
-                margin:10px;
                 font-size:17px;
                 font-weight:bold;
-                min-height:360px;
+                qproperty-alignment: AlignCenter;
             }
         """)
-        return box
+        
+        # Maintain square aspect ratio
+        box.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        box.setScaledContents(True)
+        
+        layout.addWidget(box)
+        return container
 
     # ======== Tab Builder ======== #
     def build_tab(self, name, buttons):
